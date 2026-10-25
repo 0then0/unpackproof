@@ -64,7 +64,7 @@ The observer compares declared permissions, symlink targets, hardlink identity, 
 
 ## Build
 
-You need Go 1.27.1 and Docker configured to run Linux containers. The [v0.1.1 release](https://github.com/0then0/unpackproof/releases/tag/v0.1.1) contains source code; build the binaries and example images using the commands below.
+You need Go 1.27.1 or newer and Docker configured to run Linux containers. The [v0.1.1 release](https://github.com/0then0/unpackproof/releases/tag/v0.1.1) contains source code; build the binaries and example images using the commands below.
 
 Install the released host CLI:
 
@@ -179,58 +179,18 @@ The guest includes deliberately incorrect adapters for checking that the observe
 - `overwrite-violate`
 - `slow`
 
+## Contributing and Project Policies
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, formatting, local checks, Docker integration tests and pull request guidance.
+
+- [Changelog](CHANGELOG.md): released and unreleased changes.
+- [Code of Conduct](CODE_OF_CONDUCT.md): participation and moderation expectations.
+- [Security policy](SECURITY.md): execution boundaries and private vulnerability reporting.
+- [Issue forms](https://github.com/0then0/unpackproof/issues/new/choose): bug reports and feature proposals.
+
 ## Development Checks
 
-Run unit tests, the race detector, static analysis, and the local installation smoke test:
-
-```sh
-go test ./...
-go test -race ./...
-go vet ./...
-sh scripts/install-smoke.sh
-```
-
-Build the current source and example images before running Docker tests. The integration tests also require Python 3 on the host. Set `docker_arch` to the Docker engine's architecture (`arm64` or `amd64`):
-
-```sh
-docker_arch=arm64
-go build -o bin/unpackproof ./cmd/unpackproof
-GOOS=linux GOARCH="$docker_arch" CGO_ENABLED=0 go build -o "bin/unpackproof-guest-linux-$docker_arch" ./cmd/unpackproof-guest
-docker build -t unpackproof/python-tarfile:0.1 examples/python-tarfile
-docker build -t unpackproof/node-tar:0.1 examples/node-tar
-bin/unpackproof run --config configs/python-tarfile.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/python
-bin/unpackproof run --config configs/node-tar.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/node
-```
-
-Expected-failure configs should fail the run and produce findings:
-
-```sh
-bin/unpackproof run --config configs/controlled-noop.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/noop
-bin/unpackproof run --config configs/controlled-skip-normal.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/skip-normal
-bin/unpackproof run --config configs/controlled-reject-all.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/reject-all
-bin/unpackproof run --config configs/controlled-wrong-bytes.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/wrong-bytes
-bin/unpackproof run --config configs/controlled-overwrite-violate.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/overwrite-violate
-bin/unpackproof run --config configs/controlled-slow.json --guest "bin/unpackproof-guest-linux-$docker_arch" --out reports/slow
-```
-
-Docker regression tests (after building both images and binaries):
-
-```sh
-export UNPACKPROOF_GUEST="$PWD/bin/unpackproof-guest-linux-$docker_arch"
-export UNPACKPROOF_CLI="$PWD/bin/unpackproof"
-export UNPACKPROOF_REPORT_ROOT="$PWD/reports/integration"
-go test -tags=integration ./internal/up -count=1 -timeout=8m
-```
-
-The suite covers the example adapters, direct GNU tar and Python CLI commands, policy combinations, missing roots, observer failures, incomplete observation, permissions, link and protected identity, runtime limits, interruption, timeout, report persistence, concurrent runs, isolation, and cleanup ownership. GitHub Actions runs the suite on Linux amd64 and uploads reports even when assertions fail.
-
-To run only the direct CLI compatibility checks, keep the environment variables above set and run:
-
-```sh
-go test -tags=integration ./internal/up -run '^TestIntegrationCompatibilityCLIs$' -count=1 -timeout=2m
-```
-
-`scripts/install-smoke.sh` verifies the module declaration, installs both commands from a separate temporary module using `replace` to the checkout, and runs the installed host CLI's `cases` and `schema` commands. It removes its own temporary directory afterward. This checks local installation and import resolution outside the checkout; it does not check a published tag, a Go module proxy, or Linux guest cross-compilation. CI runs it alongside unit/race tests and the Docker suite.
+The commands and prerequisites are maintained in [CONTRIBUTING.md](CONTRIBUTING.md#local-checks). Docker tests, including direct GNU tar and Python CLI compatibility checks, are described in its [integration test instructions](CONTRIBUTING.md#docker-integration-tests).
 
 ## Limitations
 

@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible problem with UnpackProof.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        For potential vulnerabilities, follow SECURITY.md instead of posting details here.
+        Use disposable synthetic fixtures and redact sensitive information from reports.
+  - type: input
+    id: version
+    attributes:
+      label: UnpackProof version or commit
+      description: Include both host and guest versions if they differ.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Host OS, Go version, Docker version/architecture, extractor version and image identity.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Include the command, sanitized JSON configuration and affected corpus cases.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include the outcome, finding IDs, execution disposition and cleanup status where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Report excerpts or logs
+      description: Share only relevant excerpts. Remove secrets, personal data and unrelated local paths.

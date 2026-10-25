@@ -1,0 +1,12 @@
+# Normalize text across host platforms; keep binary files unchanged.
+* text=auto eol=lf
+
+*.go text diff=golang
+*.svg text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.tar binary

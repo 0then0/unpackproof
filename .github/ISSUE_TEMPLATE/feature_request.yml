@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose a focused improvement within the project's scope.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        UnpackProof focuses on synthetic TAR extraction tests in disposable Linux Docker containers.
+        Read the README's contract and limitations before proposing a change.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Explain the concrete limitation and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest useful change and how it fits the existing contract.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and alternatives
+      description: Note any effects on policies, reports, dependencies or isolation, and alternatives considered.
